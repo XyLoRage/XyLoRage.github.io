@@ -258,6 +258,10 @@
   .wip-badge { background: var(--leaf); color: #fff; z-index: 2; }
   .wip-link { cursor: default; background: var(--straw); }
   .wip-link:hover { transform: none; }
+  /* screenshot projects (no video yet): click a court to swap the main shot */
+  .media .shot { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; transition: transform .25s; }
+  .frame:hover .media .shot { transform: scale(1.04); }
+  .shots .clip { cursor: pointer; }
 
   .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 4px; }
   @media (max-width: 520px) { .feature-grid { grid-template-columns: 1fr; } }
@@ -598,8 +602,59 @@
       </div>
     </article>
 
-    <!-- FITTING ROOM -->
+    <!-- TAKYAN LEGENDS -->
     <article class="project reveal">
+      <div class="media-col">
+        <div class="frame">
+          <div class="media" id="player-takyan">
+            <img class="shot" src="media/takyan-barangay.jpg" alt="Takyan Legends barangay court with fiesta banners, tricycles and houses">
+            <span class="free-badge wip-badge">LAUNCHING SOON</span>
+            <div class="now">Takyan Legends &#xB7; Barangay court</div>
+          </div>
+        </div>
+        <div class="clips-label">Courts &#x25B8;</div>
+        <div class="clips shots" data-shot="player-takyan">
+          <button class="clip active" data-src="media/takyan-barangay.jpg" data-label="Barangay court"><img src="media/takyan-barangay.jpg" alt="" loading="lazy"><span>Barangay court</span></button>
+          <button class="clip" data-src="media/takyan-arena.jpg" data-label="Arena"><img src="media/takyan-arena.jpg" alt="" loading="lazy"><span>Arena</span></button>
+          <button class="clip" data-src="media/takyan-gym.jpg" data-label="School gym"><img src="media/takyan-gym.jpg" alt="" loading="lazy"><span>School gym</span></button>
+        </div>
+      </div>
+      <div class="info-panel on-light">
+        <div class="kicker">Scripted end to end &#xB7; systems, UI, VFX, progression, monetization</div>
+        <h3><span class="ransom" data-ransom>Takyan Legends</span></h3>
+        <div class="tagbar"><span class="tag">Sports</span><span class="tag">Competitive</span><span class="tag">Ranked Elo</span><span class="tag">Custom Physics</span><span class="tag">Mobile-first</span></div>
+        <p>A competitive no-hands net game based on takyan, the Filipino sipa. Sipa, knee and head the takyan over the net, and finish rallies with flipping Sunback Spikes. It has 1v1, 2v2 and 3v3 Regu matches, ranked queues, collectible perks and charged skills.</p>
+        <details>
+          <summary>Game systems</summary>
+          <ul>
+            <li>Deterministic takyan flight (drag, no bounce, net clips): the server sends one launch state per hit and every client runs the same physics module, so no positions are streamed</li>
+            <li>Landing ring predicted with that same module; it grows as the takyan falls and turns red on your side</li>
+            <li>Server-validated hits with lag compensation: judged at the client's press time, then reach, cooldowns and touch rules are re-checked</li>
+            <li>Perfect / Good / Late timing grades, rally heat that speeds up long rallies, and a block / spike / soft-shot counterplay triangle</li>
+            <li>Modes: 1v1 Duel, 2v2 Doubles, 3v3 Regu, King of the Court, Training Ground with a ball machine, and a lobby Sipa Circle</li>
+            <li>AI bots with difficulty levels on the same hit pipeline as players</li>
+            <li>Point replays with ghost players and a camera director, plus saved full-match replays</li>
+            <li>Voiced commentator synced to the replays, and skill cutscenes with impact frames</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Lobby &amp; progression</summary>
+          <ul>
+            <li>Walk-in lobby: ride a tricycle pad to queue, and it drives you off to your court</li>
+            <li>Ranked with hidden MMR per mode, visible tiers, premade penalties, leaver strikes and season resets</li>
+            <li>46 perks as stat cards across 7 rarities, plus 6 charged skills; spins always show odds and pity</li>
+            <li>Session-locked saves with ProfileService, and purchase receipts processed exactly once</li>
+            <li>Item shop with daily deals, a 15-tier Pista Pass, daily and weekly quests, weekend cups and redeem codes</li>
+            <li>Clubs with levels, roles, applications, weekly tasks and a cross-server directory</li>
+            <li>Tutorial that opens with a spike, then short drills and beginner assist for the first matches, tracked with funnel analytics</li>
+          </ul>
+        </details>
+        <span class="play-link wip-link">Launching soon &#x25B8;</span>
+      </div>
+    </article>
+
+    <!-- FITTING ROOM -->
+    <article class="project flip reveal">
       <div class="media-col">
         <div class="frame">
           <div class="media plugin-art">
@@ -627,7 +682,7 @@
     </article>
 
     <!-- HARVEST EVERGREEN (ongoing) -->
-    <article class="project flip reveal">
+    <article class="project reveal">
       <div class="media-col">
         <div class="frame">
           <div class="media wip-art">
@@ -648,7 +703,7 @@
   </div>
 </section>
 
-<div class="ticker alt" aria-hidden="true" data-items="Now Building: Harvest Evergreen|Rogue Defense|Build a Cow|Fitting Room|Luau|OOP|MemoryStore|Elo Ranking|Session Locking|Mobile-First UI"><div class="track"></div></div>
+<div class="ticker alt" aria-hidden="true" data-items="Now Building: Harvest Evergreen|Takyan Legends|Rogue Defense|Build a Cow|Fitting Room|Luau|OOP|MemoryStore|Elo Ranking|Session Locking|Mobile-First UI"><div class="track"></div></div>
 
 <section id="skills">
   <div class="wrap">
@@ -765,7 +820,18 @@
     el.innerHTML = `<img class="thumb" src="${thumb(id)}" alt="${title}" loading="lazy"><div class="play-wrap"><div class="play"></div></div><div class="now">${title}</div>`;
     el.addEventListener('click', () => { if (el.dataset.yt) play(el, el.dataset.yt); });
   });
-  document.querySelectorAll('.clips').forEach(group => {
+  // Screenshot galleries: swap the main image and label
+  document.querySelectorAll('.clips[data-shot]').forEach(group => {
+    const media = document.getElementById(group.dataset.shot);
+    const img = media.querySelector('.shot'), label = media.querySelector('.now');
+    const name = label.textContent.split(' · ')[0];
+    const btns = group.querySelectorAll('.clip');
+    btns.forEach(b => b.addEventListener('click', () => {
+      btns.forEach(x => x.classList.remove('active')); b.classList.add('active');
+      img.src = b.dataset.src; label.textContent = name + ' · ' + b.dataset.label;
+    }));
+  });
+  document.querySelectorAll('.clips[data-player]').forEach(group => {
     const player = document.getElementById(group.dataset.player);
     const btns = group.querySelectorAll('.clip');
     btns.forEach((b, i) => {
